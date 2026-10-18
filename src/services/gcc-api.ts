@@ -179,12 +179,12 @@ export function generateProject(
 }
 
 /**
- * Repurpose: write short pieces (an email, a social post, an ad) from one approved page of the
- * project. They are saved under that page, and the page's earlier pieces of the same types are
+ * Repurpose: write short pieces (an email, a social post, an ad) from one page of the project, a
+ * pillar, a blog or a tool page, as it was written: nothing is approved first (Jeff, 2026-10-18). They are saved under that page, and the page's earlier pieces of the same types are
  * deleted first. A run like a Generate: 202 with a job to follow on the hub.
  *
- * The server refuses, having started nothing, a page that is not an approved pillar, blog or tool
- * page with text, a type that is not a short piece, an incomplete brief, a site that is not crawled,
+ * The server refuses, having started nothing, a page that is not a pillar, blog or tool page with
+ * text, a type that is not a short piece, an incomplete brief, a site that is not crawled,
  * and a second run while a Generate or a Repurpose is going on the project.
  */
 export function repurposePage(
@@ -250,7 +250,7 @@ export async function getLatestProjectRun(projectId: string): Promise<GccProject
 
 /**
  * The newest Repurpose of one page -- the one going now, or the last to end -- or null when the page
- * has never been repurposed. Read when an approved page is opened, for the reason
+ * has never been repurposed. Read when a pillar, blog or tool page is opened, for the reason
  * getLatestProjectRun is read when the workspace opens: what a run refused is otherwise on the page
  * only while the page that watched it stays open. Apart from the project's newest Generate, which a
  * Repurpose never takes the place of.
@@ -533,16 +533,6 @@ export function polishGccVersion(versionId: string): Promise<GccPolishReport> {
   return gccRequest<GccPolishReport>(
     `/api/geek-content-creator/versions/${versionId}/polish`,
   );
-}
-
-export function approveGccVersion(
-  versionId: string,
-  notes?: string | null,
-): Promise<{ artifact: GccArtifact }> {
-  return gccRequest(`/api/geek-content-creator/versions/${versionId}/approve`, {
-    method: "POST",
-    body: JSON.stringify({ notes: notes ?? null }),
-  });
 }
 
 /* --------------------- readable artifact rendering --------------------- */

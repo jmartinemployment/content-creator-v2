@@ -16,9 +16,10 @@ import type { GccProject } from "@/services/gcc-projects-api";
 /**
  * A short piece on the page. An email, a social post and an ad are written from a page of the project:
  * by Generate from its Pillar when ticked under "Content type" (Jeff, 2026-10-13), and by Repurpose
- * again from one approved pillar, blog or tool page. So: Generate's list offers them and says what
- * they are written from, an approved page offers Repurpose, a page that is not approved says why not,
- * a piece says which page it came from, and Generate says what it deletes and when it has nothing to
+ * again from one pillar, blog or tool page as it was written: nothing is approved first (Jeff,
+ * 2026-10-18). So: Generate's list offers them and says what they are written from, every pillar,
+ * blog and tool page offers Repurpose and no page offers an Approve control, a piece says which page
+ * it came from, and Generate says what it deletes and when it has nothing to
  * write a piece from.
  *
  * The page is rendered against a GeekAPI answered from fixtures, as in
@@ -93,7 +94,8 @@ function page(id: string, type: string, name: string, status: string, parentArti
   };
 }
 
-// The pillar and the tool page are approved; the blog is not. A piece carries its page's name.
+// The blog is a draft and the others carry the "approved" status pages saved before 2026-10-18 hold:
+// the screen treats the two alike. A piece carries its page's name.
 const artifacts: GccArtifact[] = [
   page(PILLAR_ID, "pillar", KEYWORD, "approved"),
   page(BLOG_ID, "blog", KEYWORD, "draft"),
@@ -236,6 +238,7 @@ function installGeekApi(
     if (path === `${projectBase}/generate/latest`) return json({ run: null });
     if (path === `${projectBase}/pages/${PILLAR_ID}/repurpose/latest`) return json({ run: pillarRepurpose });
     if (path === `${projectBase}/pages/${TOOL_ID}/repurpose/latest`) return json({ run: null });
+    if (path === `${projectBase}/pages/${BLOG_ID}/repurpose/latest`) return json({ run: null });
     if (path === `${projectBase}/generate/${REPURPOSE_JOB_ID}/events`) {
       return json({ jobId: REPURPOSE_JOB_ID, status: "ready", error: null, events });
     }
@@ -311,7 +314,7 @@ test("a piece ticked on a project with no Pillar and no Blog holds Generate and 
   assert.deepEqual(api.unanswered, []);
 });
 
-test("an approved page offers Repurpose, lists its pieces and shows what its last Repurpose said", async (t) => {
+test("a page offers Repurpose, lists its pieces and shows what its last Repurpose said", async (t) => {
   t.after(cleanup);
   const api = await openOnThePillar();
 
@@ -374,21 +377,26 @@ test("an approved page offers Repurpose, lists its pieces and shows what its las
   assert.deepEqual(api.unanswered, [], "every request the page made was answered by the fixtures");
 });
 
-test("a page that is not approved says to approve it first, and offers nothing to press", async (t) => {
+test("a draft page offers Repurpose as it was written, and no page offers an Approve control", async (t) => {
   t.after(cleanup);
   const api = await openOnThePillar();
+  assert.equal(screen.queryByRole("button", { name: /Approve/ }), null);
+  assert.equal(screen.queryByText(/approved/i), null);
 
   fireEvent.click(tab(/^Blog$/));
-  await waitFor(() => assert.ok(screen.getByRole("button", { name: "Approve content" })));
+  await waitFor(() => assert.ok(screen.getByRole("group", { name: "Write from this page" })));
 
   assert.ok(heading("Repurpose"));
-  assert.ok(screen.getByText(/Approve this page first\. A piece is written from a page that has been approved\./));
-  assert.equal(screen.queryByRole("button", { name: "Repurpose" }), null);
-  assert.equal(screen.queryByRole("group", { name: "Write from this page" }), null);
+  assert.ok(heading("Export"));
+  assert.equal(screen.queryByRole("heading", { level: 3, name: /Approve/ }), null);
+  assert.equal(screen.queryByRole("button", { name: /Approve/ }), null);
+  assert.equal(screen.queryByText(/Approve this page first/), null);
+  const offered = within(screen.getByRole("group", { name: "Write from this page" }));
+  fireEvent.click(offered.getByRole("checkbox", { name: "Social" }));
+  assert.equal((screen.getByRole("button", { name: "Repurpose" }) as HTMLButtonElement).disabled, false);
   // The pillar's report is the pillar's: it is not shown under the blog.
   assert.equal(screen.queryByText(/The last Repurpose of this page finished/), null);
 
-  // No Repurpose is read for a page that cannot have one.
   assert.deepEqual(api.unanswered, []);
 });
 

@@ -9,9 +9,9 @@ import type { GccArtifact } from "@/services/gcc-api";
  *
  * Two runs write one. Generate does when the piece is ticked under "Content type" (Jeff, 2026-10-13:
  * "Add my Email, Social, and Ads, back to generate"): from the project's Pillar, the one that run
- * writes or the one already saved, or from its Blog when it has no Pillar. Repurpose, under "Approve &
- * export" on an approved pillar, blog or tool page, writes it again from that page without running
- * Generate. From 2026-10-12 to 2026-10-13 only Repurpose did, and the picker left the three out.
+ * writes or the one already saved, or from its Blog when it has no Pillar. Repurpose, on a pillar, blog or
+ * tool page as it was written (nothing is approved first since 2026-10-18), writes it again from that
+ * page without running Generate. From 2026-10-12 to 2026-10-13 only Repurpose did, and the picker left the three out.
  *
  * What is here is what the screen needs to say about that: which types these are, which page a
  * Generate writes them from, which pieces a page already has, and what a Generate deletes.

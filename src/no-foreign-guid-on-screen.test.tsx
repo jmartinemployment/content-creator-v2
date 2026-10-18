@@ -237,6 +237,8 @@ function installGeekApi(): { unanswered: string[] } {
     if (path === `${base}/projects/${PROJECT_ID}`) return json(project);
     if (path === `${base}/projects/${PROJECT_ID}/artifacts`) return json(artifacts);
     if (path === `${base}/projects/${PROJECT_ID}/generate/latest`) return json({ run: latestRun });
+    // A pillar is a page to Repurpose from as it was written, so its newest Repurpose is read when it opens.
+    if (path === `${base}/projects/${PROJECT_ID}/pages/${PILLAR_ID}/repurpose/latest`) return json({ run: null });
     if (path === `${base}/projects/${PROJECT_ID}/generate/${JOB_ID}/events`) {
       return json({ jobId: JOB_ID, status: "ready", error: null, events });
     }

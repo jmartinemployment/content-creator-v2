@@ -49,15 +49,6 @@ export type GccArtifactVersion = {
   createdAtUtc: string;
 };
 
-export type GccApprovalEvent = {
-  id: string;
-  artifactVersionId: string;
-  action: string;
-  notes: string | null;
-  userId: string;
-  createdAtUtc: string;
-};
-
 export type SeoCheck = {
   id: string;
   label: string;

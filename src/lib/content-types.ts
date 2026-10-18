@@ -54,8 +54,8 @@ export function contentTypeLabel(value: string | null | undefined): string {
  *
  * Email-cold-outreach, Social and Ads are short pieces: each is written from a page, never from the
  * brief alone (src/lib/content-creator/repurpose.ts). Since 2026-10-13 they are on Generate's list
- * again and Generate writes each from the project's Pillar; Repurpose, on an approved page, writes
- * one again from that page. From 2026-10-12 to 2026-10-13 Generate's picker left them out.
+ * again and Generate writes each from the project's Pillar; Repurpose, on a pillar, blog or tool
+ * page, writes one again from that page. From 2026-10-12 to 2026-10-13 Generate's picker left them out.
  * Normalized the same way as the backend: strip non-letters, lowercase, so "tech-article" and
  * "techArticle" match one entry.
  */

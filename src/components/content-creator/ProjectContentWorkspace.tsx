@@ -77,7 +77,6 @@ import {
 import type { GccGeneratePreflightEvent } from "@/services/workflow-tools-hub";
 import { ApiError } from "@/services/gcc-api";
 import {
-  approveGccVersion,
   briefRevisionSavedAt,
   deckFacts,
   downloadArtifactHtmlExport,
@@ -471,10 +470,10 @@ export default function ProjectContentWorkspace({
     void resumeLatestRunRef.current?.();
   }, [projectId]);
 
-  // The page on screen, when a piece can be written from it: an approved pillar, blog or tool page.
+  // The page on screen, when a piece can be written from it: a pillar, blog or tool page. Nothing is
+  // approved first (Jeff, 2026-10-18: "remove approve content", "Email and social just work").
   // Its newest Repurpose is read when it is opened -- see resumePageRepurpose.
-  const repurposeSourceId =
-    artifact && isRepurposeSource(artifact) && artifact.status?.toLowerCase() === "approved" ? artifact.id : null;
+  const repurposeSourceId = artifact && isRepurposeSource(artifact) ? artifact.id : null;
   const resumePageRepurposeRef = useRef<((pageId: string, live: () => boolean) => Promise<void>) | null>(null);
   useEffect(() => {
     resumePageRepurposeRef.current = resumePageRepurpose;
@@ -600,7 +599,6 @@ export default function ProjectContentWorkspace({
   const briefReady = !!detail.briefJson;
   // What Generate will read: the server's brief_json, kept current by the panel's onBriefSaved.
   const savedBriefMissing = contentBriefMissingFields(migrateBrief(safeParse(detail.briefJson)));
-  const approved = artifact?.status?.toLowerCase() === "approved";
   // Repurpose, for what is on screen: a page a piece can be written from lists its pieces, and a
   // piece names the page it was written from.
   const repurposeSource = artifact && isRepurposeSource(artifact) ? artifact : null;
@@ -643,7 +641,6 @@ export default function ProjectContentWorkspace({
   // holds them and refuses by name; these are the ones this page can already see.
   const canRepurpose =
     repurposeSource !== null &&
-    approved &&
     canGenerate &&
     !missingProjectSiteRun &&
     repurposeTypes.length > 0 &&
@@ -1368,9 +1365,6 @@ export default function ProjectContentWorkspace({
             {contentSet.map((group) => {
               const selected = !imagePromptsTab && group.type === selectedGroup?.type;
               const empty = group.artifacts.length === 0;
-              const approved = group.artifacts.every(
-                (a) => a.status?.toLowerCase() === "approved",
-              );
               return (
                 <button
                   key={group.type}
@@ -1393,7 +1387,6 @@ export default function ProjectContentWorkspace({
                 >
                   {group.label}
                   {group.artifacts.length > 1 ? ` (${group.artifacts.length})` : ""}
-                  {approved && !empty ? " ✓" : ""}
                 </button>
               );
             })}
@@ -1455,7 +1448,6 @@ export default function ProjectContentWorkspace({
                     {a.latestVersionAtUtc && draftWrittenLabel(a.latestVersionAtUtc) ? (
                       <span className="font-normal"> · {draftWrittenLabel(a.latestVersionAtUtc)}</span>
                     ) : null}
-                    {a.status?.toLowerCase() === "approved" ? " ✓" : ""}
                   </button>
                 );
               })}
@@ -1489,9 +1481,6 @@ export default function ProjectContentWorkspace({
                 <span className="text-sm text-muted">
                   Written {draftWrittenLabel(version.createdAtUtc)}
                 </span>
-              ) : null}
-              {approved ? (
-                <span className="text-sm text-[var(--gcc-accent)]">Approved</span>
               ) : null}
               {/* A piece is written from one page and carries that page's name. Which page, and the
                   way back to it, is said here: a tab holding one piece has no row of buttons to say it. */}
@@ -1589,38 +1578,23 @@ export default function ProjectContentWorkspace({
           )}
 
           <section className="border-t border-border pt-6">
-            <h3 className="font-display text-lg text-foreground">Approve &amp; export</h3>
+            {/* "Approve & export" until 2026-10-18, with an "Approve content" button that marked the page
+                approved on the server and was the gate in front of Repurpose. Removed on Jeff's word
+                ("remove approve content"): a page is used as it was written. */}
+            <h3 className="font-display text-lg text-foreground">Export</h3>
             {deckOnScreen ? (
               <p className="mt-1 text-sm text-muted">
-                Approve marks this deck approved on the server. Download PDF downloads the slides as
-                the PDF you post, one slide a page; Export HTML downloads every page as a zip, with
-                this deck&rsquo;s PDF, its post and its first comment in it.
+                Download PDF downloads the slides as the PDF you post, one slide a page; Export HTML
+                downloads every page as a zip, with this deck&rsquo;s PDF, its post and its first
+                comment in it.
               </p>
             ) : (
               <p className="mt-1 text-sm text-muted">
-                Approve marks this page&rsquo;s newest version approved on the server. Export this page
-                downloads the page on screen as one HTML file; Export HTML downloads every page as a zip.
+                Export this page downloads the page on screen as one HTML file; Export HTML downloads
+                every page as a zip.
               </p>
             )}
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              {approved ? (
-                <p className="text-sm font-medium text-green-800">Content approved.</p>
-              ) : (
-                <button
-                  type="button"
-                  disabled={pending || !version}
-                  onClick={() =>
-                    run("Approved.", async () => {
-                      if (!version) return;
-                      await approveGccVersion(version.id);
-                      await reload();
-                    })
-                  }
-                  className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand/90 disabled:opacity-50"
-                >
-                  Approve content
-                </button>
-              )}
               {/* A deck is posted as a PDF and is not a page of the site: its one file is the PDF,
                   made by the server from the deck on screen each time it is asked for. */}
               {deckOnScreen ? (
@@ -1657,8 +1631,7 @@ export default function ProjectContentWorkspace({
               </button>
               )}
               {/* Export every artifact on this create as a zip of HTML documents -- the export v1
-                  had, which existed here with no caller. Not gated on approval: an operator
-                  reviewing output outside the browser is exactly when it is wanted. */}
+                  had, which existed here with no caller. */}
               <button
                 type="button"
                 disabled={pending || detail.artifacts.length === 0}
@@ -1686,11 +1659,6 @@ export default function ProjectContentWorkspace({
                 replaces it. Generate deletes it when it writes this page again, and when the same
                 piece is ticked under &ldquo;Content type&rdquo;, which writes one from the Pillar.
               </p>
-              {!approved ? (
-                <p className="mt-3 text-sm text-muted">
-                  Approve this page first. A piece is written from a page that has been approved.
-                </p>
-              ) : (
                 <>
                   <fieldset className="mt-4 rounded-md border border-border p-3">
                     <legend className="px-1 text-xs font-medium uppercase tracking-wide text-muted">
@@ -1741,7 +1709,6 @@ export default function ProjectContentWorkspace({
                     <p className="mt-3 text-sm text-muted">Choose at least one piece to write.</p>
                   ) : null}
                 </>
-              )}
 
               {/* What this page already has under it, each a click away. */}
               {pagePieces.length > 0 ? (
@@ -1759,7 +1726,6 @@ export default function ProjectContentWorkspace({
                         {piece.latestVersionAtUtc && draftWrittenLabel(piece.latestVersionAtUtc) ? (
                           <span className="font-normal"> · {draftWrittenLabel(piece.latestVersionAtUtc)}</span>
                         ) : null}
-                        {piece.status?.toLowerCase() === "approved" ? " ✓" : ""}
                       </button>
                     ))}
                   </div>
@@ -1863,9 +1829,8 @@ function GenerateRunningIndicator({
               </>
             ) : (
               <p className="mt-4 text-sm leading-relaxed text-muted">
-                Making sure the project&rsquo;s site is crawled, the brief is complete and the page is
-                approved. Nothing is written until this passes; if it does not, the reason is shown
-                and nothing is started.
+                Making sure the project&rsquo;s site is crawled and the brief is complete. Nothing is
+                written until this passes; if it does not, the reason is shown and nothing is started.
               </p>
             )
           ) : run.accepted ? (
@@ -2369,7 +2334,7 @@ function ImagePromptsPanel({ artifacts }: { artifacts: GccArtifact[] }) {
  * the chrome said what followed what. Bands on a shared surface, divided by a rule, say it.
  *
  * The number is here because these genuinely are ordered -- brief, then generate, then the draft,
- * then approve. Numbering anything that is not a sequence is decoration.
+ * then export. Numbering anything that is not a sequence is decoration.
  */
 /**
  * What the saved brief says, in the words the pickers use.

@@ -249,7 +249,7 @@ test("Generate's list offers the PDF / LinkedIn document, and a project with non
   t.after(cleanup);
   const api = installGeekApi([pillar]);
   render(<ProjectContentWorkspace project={project} view="generate" />);
-  await waitFor(() => assert.ok(heading("Approve & export")));
+  await waitFor(() => assert.ok(heading("Export")));
 
   const list = within(screen.getByRole("group", { name: "Content type" }));
   const box = list.getByRole("checkbox", { name: "PDF / LinkedIn document" }) as HTMLInputElement;
@@ -270,7 +270,7 @@ test("a deck's tab shows its slides, its post and its first comment, and asks fo
   t.after(cleanup);
   const api = installGeekApi([pillar, deck]);
   render(<ProjectContentWorkspace project={project} view="generate" />);
-  await waitFor(() => assert.ok(heading("Approve & export")));
+  await waitFor(() => assert.ok(heading("Export")));
 
   fireEvent.click(tab(/^PDF \/ LinkedIn document$/));
   await waitFor(() => assert.ok(screen.getByText("The LinkedIn post")));
@@ -317,13 +317,13 @@ test("a deck is downloaded as its PDF, by the name the server gives it", async (
   const saved = catchDownloads(t);
   const api = installGeekApi([pillar, deck]);
   render(<ProjectContentWorkspace project={project} view="generate" />);
-  await waitFor(() => assert.ok(heading("Approve & export")));
+  await waitFor(() => assert.ok(heading("Export")));
   fireEvent.click(tab(/^PDF \/ LinkedIn document$/));
   await waitFor(() => assert.ok(screen.getByText("The LinkedIn post")));
 
   assert.ok(
     screen.getByText(
-      /Approve marks this deck approved on the server\. Download PDF downloads the slides as the PDF you post, one slide a page; Export HTML downloads every page as a zip, with this deck.s PDF, its post and its first comment in it\./,
+      /Download PDF downloads the slides as the PDF you post, one slide a page; Export HTML downloads every page as a zip, with this deck.s PDF, its post and its first comment in it\./,
     ),
   );
   assert.equal(screen.queryByRole("button", { name: "Export this page (.html)" }), null, "a deck is not a page of the site");
