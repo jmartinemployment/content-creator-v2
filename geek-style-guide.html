@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geek Site Style Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* One visual world: the site's own. Navy ground, five section grounds, one orange accent.
+     Layout idea: a reference sheet of full-width bands, each band one rule family. */
+  :root {
+    --navy: #0B162A;
+    --panel: #132340;
+    --orange: #C83803;
+    --blue: #023059;
+    --teal: #024059;
+    --ocean: #025E73;
+    --teak: #8C4E2A;
+    --clay: #BF5934;
+    --ink: #ffffff;
+    --soft: rgba(255,255,255,.72);
+    --line: rgba(255,255,255,.14);
+    --display: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--navy);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  h1, h2, h3 { font-family: var(--display); line-height: 1.05; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(2rem, 7vw, 3.75rem); font-weight: 800; }
+  h2 { font-size: clamp(1.6rem, 4.5vw, 2.5rem); font-weight: 800; }
+  h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
+  p { margin: 0 0 12px; max-width: 68ch; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86em; }
+  code { background: rgba(255,255,255,.1); padding: 1px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+  .soft { color: var(--soft); }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+  header.top { padding: 56px 0 32px; border-bottom: 4px solid var(--orange); }
+  header.top p { font-size: 1.15rem; color: var(--soft); margin-top: 16px; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  nav.toc a { text-decoration: none; border: 1px solid var(--orange); border-radius: 4px; padding: 6px 14px; font-weight: 700; font-size: .95rem; }
+  nav.toc a:hover { background: var(--orange); }
+
+  section.band { padding: 56px 0; border-bottom: 1px solid var(--line); }
+  section.band > .wrap > h2 { margin-bottom: 8px; }
+  .lead { color: var(--soft); font-size: 1.05rem; margin-bottom: 28px; }
+  .grid { display: grid; gap: 16px; }
+  .g5 { grid-template-columns: repeat(5, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 860px) { .g5 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .g5, .g2 { grid-template-columns: 1fr; } }
+
+  .swatch { border-radius: 6px; padding: 18px 16px; min-height: 150px; display: flex; flex-direction: column; justify-content: flex-end; border: 1px solid var(--line); }
+  .swatch .hex { font-family: var(--display); font-weight: 800; font-size: 1.35rem; }
+  .swatch .tok { font-size: .85rem; opacity: .92; }
+  .swatch .use { font-size: .85rem; margin-top: 6px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 20px; }
+
+  .pair { padding: 18px 20px; border-radius: 6px; color: #fff; display: flex; flex-direction: column; gap: 4px; }
+  .pair .lab { font-size: .8rem; opacity: .85; letter-spacing: .02em; }
+  .pair b.l { font-weight: 700; text-decoration: none; }
+  .pair b.l.o { color: var(--orange); }
+  .pair b.l.n { color: var(--navy); }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .95rem; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--panel); font-weight: 700; font-size: .85rem; letter-spacing: .03em; }
+  tr:last-child td { border-bottom: 0; }
+  td.num { font-variant-numeric: tabular-nums; }
+
+  .ground { border-radius: 6px; padding: 28px 24px; overflow: hidden; }
+  .spec-h1 { font-family: var(--display); font-weight: 800; line-height: .95; font-size: clamp(2.1rem, 8vw, 4rem); text-shadow: 2px 2px 4px rgba(0,0,0,.375); }
+  .spec-sum { font-size: clamp(1.1rem, 3vw, 1.5rem); margin-top: 12px; text-shadow: 2px 2px 4px rgba(0,0,0,.375); max-width: 40ch; }
+  .spec-h2 { font-family: var(--display); font-weight: 800; line-height: .95; font-size: clamp(1.7rem, 6vw, 3.5rem); text-shadow: 2px 2px 4px rgba(0,0,0,.375); }
+  .spec-h3 { font-family: var(--display); font-weight: 800; line-height: .95; font-size: clamp(1.3rem, 4.5vw, 1.875rem); text-shadow: 2px 2px 4px rgba(0,0,0,.375); }
+  .spec-p { font-size: 1rem; line-height: 1.5rem; text-shadow: 2px 2px 4px rgba(0,0,0,.375); margin-top: 12px; }
+  .sh { font-family: var(--display); font-weight: 800; font-size: 1.6rem; }
+
+  .btn { display: inline-block; border-radius: 4px; padding: 8px 16px; font-weight: 500; font-family: var(--body); font-size: 1rem; line-height: 1.5rem; text-decoration: none; transition: background-color .15s; }
+  .btn-primary { background: var(--orange); color: #fff; }
+  .btn-primary:hover { background: var(--teak); }
+
+  .cols { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; margin: 8px 0 18px; }
+  .cols div { height: 44px; border-radius: 3px; background: rgba(255,255,255,.1); display: grid; place-items: center; font-size: .75rem; }
+  .cols .c7 { grid-column: span 7; background: var(--orange); font-weight: 700; }
+  .cols .c5 { grid-column: span 5; background: var(--ocean); font-weight: 700; }
+  .cols .row-label { grid-column: 1 / -1; background: none; height: auto; display: block; font-size: .85rem; color: var(--soft); text-align: left; }
+
+  ul.rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  ul.rules li { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: 4px; padding: 12px 16px; }
+  ul.rules li b { display: block; margin-bottom: 2px; }
+  ul.rules li span { color: var(--soft); }
+  .pair-ex { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+  @media (max-width: 640px) { .pair-ex { grid-template-columns: 1fr; } }
+  .do, .dont { border-radius: 4px; padding: 10px 14px; font-size: .95rem; }
+  .do { background: rgba(2,94,115,.45); border: 1px solid var(--ocean); }
+  .dont { background: rgba(200,56,3,.18); border: 1px solid var(--orange); }
+  .do small, .dont small { display: block; font-weight: 700; letter-spacing: .04em; margin-bottom: 2px; }
+
+  footer.end { padding: 36px 0 56px; color: var(--soft); font-size: .9rem; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>Geek @ Your Spot Style Guide</h1>
+    <p>The colour, type, layout, component and copy rules that geekatyourspot.com follows today, read from the code in <code>src/</code> and from the decisions Jeff has recorded. Class counts were taken on 2026-11-04.</p>
+    <nav class="toc" aria-label="Sections">
+      <a href="#colour">Colour</a>
+      <a href="#type">Type</a>
+      <a href="#layout">Layout</a>
+      <a href="#components">Components</a>
+      <a href="#copy">Copy</a>
+      <a href="#fixed">Leave alone</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band" id="colour">
+  <div class="wrap">
+    <h2>Colour</h2>
+    <p class="lead">Two primary colours, navy and orange, and five section grounds. Pages use hex values written straight into classes (<code>bg-[#023059]</code>), so there is no single palette file to change.</p>
+
+    <h3>Primary</h3>
+    <div class="grid g2" style="margin-bottom:28px">
+      <div class="swatch" style="background:#0B162A;border-color:rgba(255,255,255,.35)">
+        <div class="hex">#0B162A</div>
+        <div class="tok">Navy, no theme token</div>
+        <div class="use">Hero and footer ground. Link colour on the teal, brown and clay grounds. About 1,200 text uses.</div>
+      </div>
+      <div class="swatch" style="background:#C83803">
+        <div class="hex">#C83803</div>
+        <div class="tok">Orange, no theme token</div>
+        <div class="use">Links on the two blue grounds, the primary button, borders and the orange rule. About 2,300 text uses and 1,200 border uses.</div>
+      </div>
+    </div>
+
+    <h3>Section grounds</h3>
+    <p class="soft">Every content section is <code>min-h-screen</code> on one of these, with white text.</p>
+    <div class="grid g5" style="margin-bottom:28px">
+      <div class="swatch" style="background:#023059"><div class="hex">#023059</div><div class="tok">brand-blue</div><div class="use">737 uses</div></div>
+      <div class="swatch" style="background:#024059"><div class="hex">#024059</div><div class="tok">brand-teal-blue</div><div class="use">622 uses</div></div>
+      <div class="swatch" style="background:#025E73"><div class="hex">#025E73</div><div class="tok">brand-ocean-blue</div><div class="use">493 uses</div></div>
+      <div class="swatch" style="background:#8C4E2A"><div class="hex">#8C4E2A</div><div class="tok">brand-teak</div><div class="use">478 uses</div></div>
+      <div class="swatch" style="background:#BF5934"><div class="hex">#BF5934</div><div class="tok">no theme token</div><div class="use">445 uses</div></div>
+    </div>
+
+    <h3>Link colour follows the ground</h3>
+    <p class="soft">Links in <code>main</code> are bold and underline on hover. Orange on the two blue grounds, navy on the other three. Jeff chose this pairing and accepted its contrast.</p>
+    <div class="grid g5" style="margin-bottom:28px">
+      <div class="pair" style="background:#023059"><span class="lab">Orange on #023059</span><span>Read the <b class="l o">invoice approval guide</b>.</span></div>
+      <div class="pair" style="background:#024059"><span class="lab">Orange on #024059</span><span>Read the <b class="l o">invoice approval guide</b>.</span></div>
+      <div class="pair" style="background:#025E73"><span class="lab">Navy on #025E73</span><span>Read the <b class="l n">invoice approval guide</b>.</span></div>
+      <div class="pair" style="background:#8C4E2A"><span class="lab">Navy on #8C4E2A</span><span>Read the <b class="l n">invoice approval guide</b>.</span></div>
+      <div class="pair" style="background:#BF5934"><span class="lab">Navy on #BF5934</span><span>Read the <b class="l n">invoice approval guide</b>.</span></div>
+    </div>
+
+    <h3>Other colours defined or in use</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Value</th><th>Where it appears</th></tr></thead>
+        <tbody>
+          <tr><td><code>#8C4E2A</code> hover</td><td>Primary button hover state, the same teak as a section ground.</td></tr>
+          <tr><td><code>#8C2703</code> brand-salsa-red</td><td>Scheduler surfaces and the orange text shadow.</td></tr>
+          <tr><td><code>#132340</code></td><td>Occasional navy panel, 9 uses.</td></tr>
+          <tr><td><code>#CBCBCB</code></td><td>Neutral grey fill, 10 uses.</td></tr>
+          <tr><td><code>#660FB8</code> and <code>#7e5ef2</code></td><td>The <code>purple</code> button variant in <code>ui/button.tsx</code> only.</td></tr>
+          <tr><td>white and black</td><td>White text on every ground (about 17,800 uses). Black text only on white surfaces, mostly small print.</td></tr>
+          <tr><td>brand-true-black <code>#0a080d</code>, deep-ocean-blue <code>#023859</code>, dark-water <code>#024873</code>, frost-aqua <code>#bdf2f2</code>, brown-suede <code>#733e1f</code>, maastricht-blue <code>#012840</code></td><td>Defined as theme tokens in <code>globals.css</code>, with no class usage found in <code>src/app</code> or <code>src/components</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="soft" style="margin-top:12px">The shadcn neutral tokens (<code>--background</code>, <code>--primary</code>, <code>--border</code> and the rest) and their <code>.dark</code> set exist for the components in <code>ui/</code>. Page sections do not read them.</p>
+  </div>
+</section>
+
+<section class="band" id="type">
+  <div class="wrap">
+    <h2>Type</h2>
+    <p class="lead">Sora carries every heading. Figtree carries everything else. Headings are heavy, tight and shadowed.</p>
+
+    <div class="ground" style="background:#024059;margin-bottom:24px">
+      <div class="spec-h1">AI Invoice Approval Workflows</div>
+      <div class="spec-sum">One sentence that says what the page does for a small business.</div>
+      <div style="height:28px"></div>
+      <div class="spec-h2">Section heading, one per H2</div>
+      <div style="height:18px"></div>
+      <div class="spec-h3">Sub-heading inside a section</div>
+      <div class="spec-p">Body copy is Figtree at base size, white, with the standard text shadow. Every bullet and every paragraph is a complete sentence.</div>
+    </div>
+
+    <div class="tablewrap" style="margin-bottom:24px">
+      <table>
+        <thead><tr><th>Role</th><th>Phone</th><th>sm</th><th>md</th><th>lg and up</th></tr></thead>
+        <tbody>
+          <tr><td>H1 in the hero</td><td class="num">9vw</td><td class="num">text-6xl</td><td class="num">text-7xl</td><td class="num">4rem</td></tr>
+          <tr><td>Hero summary</td><td class="num">text-xl</td><td class="num">text-xl</td><td class="num">text-xl</td><td class="num">text-2xl</td></tr>
+          <tr><td>H2</td><td class="num">6vw</td><td class="num">text-4xl</td><td class="num">text-5xl</td><td class="num">3.5rem</td></tr>
+          <tr><td>H3</td><td class="num">5vw</td><td class="num">text-3xl</td><td class="num">text-3xl</td><td class="num">text-3xl</td></tr>
+          <tr><td>Body</td><td colspan="4">text-base (1rem over 1.5rem), 10,674 uses</td></tr>
+          <tr><td>Small print</td><td colspan="4">text-sm and text-xs, on white surfaces in black with <code>text-shadow-xs</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid g2">
+      <div class="panel">
+        <h3>Heading recipe</h3>
+        <p><code>font-black font-[var(--font-sora)] leading-[0.95] text-white shadow-text</code></p>
+        <p class="soft"><code>font-black</code> appears 4,277 times. Headings in links keep the heading weight and shadow. A link inside a heading takes the heading's shadow so the heading reads as one piece.</p>
+      </div>
+      <div class="panel">
+        <h3>Body recipe</h3>
+        <p><code>text-base text-white shadow-text pt-3</code></p>
+        <p class="soft">The most used paragraph on the site, 9,675 times. Italic and <code>font-normal</code> variants exist for quotes and list text.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:28px">Text shadows</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Class</th><th>Value</th><th>Uses</th></tr></thead>
+        <tbody>
+          <tr><td><code>shadow-text</code></td><td>2px 2px 4px, black at 37.5%</td><td class="num">15,014</td></tr>
+          <tr><td><code>text-shadow-xs</code></td><td>1px 1px 2px, black at 20%</td><td class="num">on small black text</td></tr>
+          <tr><td><code>shadow-text-dark-blue</code></td><td>2px 2px 4px, navy at 25%</td><td class="num">7</td></tr>
+          <tr><td><code>shadow-text-white</code>, <code>-orange</code>, <code>-violet</code>, <code>-purple</code>, <code>-light-blue</code></td><td>2px 2px 4px in the named colour</td><td class="num">1 each</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="soft" style="margin-top:12px">No link carries a text shadow, including one inherited from its paragraph.</p>
+
+    <h3 style="margin-top:28px">Quirks that look like bugs</h3>
+    <ul class="rules">
+      <li><b><code>.text-xs</code> and <code>.text-sm</code> are restated after the utilities</b><span>The rules at the end of <code>globals.css</code> win over breakpoint variants, so <code>text-xs sm:text-sm</code> stays 12px at every width. The navbar menu links are 12px on desktop because of this.</span></li>
+      <li><b><code>.text-xl</code> is 1.125rem, the same as <code>text-lg</code></b><span>It is redefined in the same block. Use <code>text-2xl</code> for a visible step up.</span></li>
+      <li><b>Never pass <code>font-black</code> and the Sora class through <code>cn()</code></b><span>Tailwind-merge drops one of them and headings render light. Use <code>clsx</code> when both are needed.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="layout">
+  <div class="wrap">
+    <h2>Layout</h2>
+    <p class="lead">The site has exactly two sizes, split at Tailwind's <code>lg</code>. Each section is written twice on purpose.</p>
+
+    <ul class="rules" style="margin-bottom:28px">
+      <li><b>Two blocks per section</b><span>A phone block with <code>lg:hidden</code> and a desktop block with <code>hidden lg:block</code>, each with its own hardcoded classes. Do not merge them into one responsive block.</span></li>
+      <li><b>Every section fills the screen</b><span><code>min-h-screen</code>, one of the five grounds, <code>text-white py-5</code>.</span></li>
+      <li><b>Page outline follows the H2s</b><span>The hero, then one full-height section per H2, then the scheduler. Tool pages, pillars and blog posts all share it. Section count is H2 count.</span></li>
+      <li><b>Container</b><span>1rem side padding with fixed maximum widths: 540, 720, 960, 1140 and 1320 pixels at sm, md, lg, xl and 2xl.</span></li>
+    </ul>
+
+    <h3>Desktop grid</h3>
+    <p class="soft"><code>grid min-h-screen grid-cols-12 gap-x-4 place-items-center</code>. Text takes <code>col-span-7</code> and the other side takes <code>col-span-5</code>, with the sides swapping from one section to the next. Width comes from the span, never from a <code>max-w-*</code> on the content.</p>
+    <div class="cols" role="img" aria-label="Twelve column grid. Section one: content in seven columns, five empty. Section two: five empty, content in seven.">
+      <div class="row-label">Section 1</div>
+      <div class="c7">col-span-7 content</div><div class="c5">col-span-5 image or empty</div>
+      <div class="row-label">Section 2</div>
+      <div class="c5">col-span-5 image or empty</div><div class="c7">col-span-7 content</div>
+    </div>
+
+    <div class="grid g2">
+      <div class="panel">
+        <h3>Lists</h3>
+        <p><code>list-disc list-outside pl-3 space-y-2 text-base text-white shadow-text pt-3</code></p>
+        <p class="soft">Ordered lists use <code>list-decimal</code> with the same spacing.</p>
+      </div>
+      <div class="panel">
+        <h3>FAQ and question breaks</h3>
+        <p><code>&lt;hr className="border-t-1 border-[#C83803] my-6 w-full" /&gt;</code></p>
+        <p class="soft">One orange rule above each question, used 1,213 times. The FAQ is a single block.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="components">
+  <div class="wrap">
+    <h2>Components</h2>
+    <p class="lead">Hero, button, navbar, footer and the shape and motion defaults.</p>
+
+    <div class="grid g2" style="margin-bottom:24px">
+      <div class="panel">
+        <h3>Hero</h3>
+        <p class="soft">Navy ground, <code>min-h-screen</code>. Breadcrumb row on top, then the H1, the summary and the scheduler button. On desktop the text takes seven columns and a 460 by 460 image loaded eagerly takes five.</p>
+        <p class="soft">In the shared hero the button reads "Get Your Free AI Assessment" and links to <code>#consultationAppointment2xl</code>, the one legitimate hash link on the site.</p>
+      </div>
+      <div class="panel">
+        <h3>Primary button</h3>
+        <p class="soft"><code>btn btn-primary</code>: orange fill, white text, 4px corners, 8px by 16px padding, medium weight. Hover turns it teak.</p>
+        <p style="margin-top:16px"><a class="btn btn-primary" href="#components">Get Your Free AI Assessment</a></p>
+      </div>
+      <div class="panel">
+        <h3>Navbar</h3>
+        <p class="soft">Sticky, 4rem tall, white, with a black 10% bottom border and a small shadow. A second white sticky row holds the breadcrumbs. Menus open as a white panel fixed under the bar, above a 30% black scrim.</p>
+      </div>
+      <div class="panel">
+        <h3>Footer</h3>
+        <p class="soft">Navy ground. Headings are white, bold and uppercase at base size. Links turn white on hover. A hairline at 5% white sits above the closing 12px lines.</p>
+      </div>
+    </div>
+
+    <div class="grid g3">
+      <div class="panel">
+        <h3>Corners</h3>
+        <p class="soft"><code>--radius</code> is 0.375rem. The scale runs from 0.6 times to 2.6 times that. Page content uses plain <code>rounded</code>. The shadcn button uses <code>rounded-4xl</code>.</p>
+      </div>
+      <div class="panel">
+        <h3>Box shadow</h3>
+        <p class="soft"><code>shadow-box</code> is 0 4px 6px black at 50%. A white version, <code>shadow-box-white</code>, exists for dark grounds.</p>
+      </div>
+      <div class="panel">
+        <h3>Motion</h3>
+        <p class="soft">Reveal on scroll moves a block 40px over 0.5 seconds with ease-out, once, using <code>motion/react</code>.</p>
+      </div>
+    </div>
+
+    <p class="soft" style="margin-top:20px">Icons come from Font Awesome in the hero components, with Hugeicons as the shadcn icon library. The shadcn style is <code>base-maia</code> with a neutral base colour, configured in <code>components.json</code>.</p>
+  </div>
+</section>
+
+<section class="band" id="copy">
+  <div class="wrap">
+    <h2>Copy</h2>
+    <p class="lead">Rules for words that appear on the site. They come from corrections Jeff made while reviewing pages.</p>
+
+    <ul class="rules" style="margin-bottom:28px">
+      <li><b>Full sentences, no dashes</b><span>No em or en dashes in text or headings, and every bullet is a complete sentence. A heading carries only its name, with no tagline after a dash.</span></li>
+      <li><b>Small businesses, never SMBs</b><span>The site serves small businesses only. Keep "Small Business" out of visible titles and H1s and put the audience in descriptions and body copy.</span></li>
+      <li><b>No "Topic:" prefix in titles</b><span>Page titles and link labels drop the words before a colon. Slugs stay as exported.</span></li>
+      <li><b>Pillar naming</b><span>The title tag, the H1 and the home card heading say "AI X". The navbar, the index cards and the "Top 5 Intelligent ... Tools" line say "Intelligent X". Accounting uses "Intelligent", never "Automated", and "Accounts Payable" has no prefix.</span></li>
+      <li><b>Title tags</b><span>59 characters or fewer including " | Geek @ Your Spot LLC".</span></li>
+      <li><b>Business name</b><span>"Geek @ Your Spot" in copy. "Geek @ Your Spot LLC" on legal, tax and payout fields and in title tags.</span></li>
+      <li><b>No disclaimer labels</b><span>Mark a fictional persona as an example inside the sentence. Never add a "Hypothetical" label or a small-print line.</span></li>
+    </ul>
+
+    <div class="pair-ex">
+      <div class="do"><small>WRITE</small>Take the example of Jane, the owner of a small but growing business in West Palm Beach.</div>
+      <div class="dont"><small>AVOID</small>Hypothetical scenario: Jane owns a business. Punchy. Fast. Done.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="fixed">
+  <div class="wrap">
+    <h2>Leave alone</h2>
+    <p class="lead">Decisions that look like cleanup candidates and are not.</p>
+    <ul class="rules">
+      <li><b>The Sora font</b><span>Do not edit the <code>--font-sora</code> variable, any Sora class or the font setup in <code>layout.tsx</code>.</span></li>
+      <li><b>Orange and navy links</b><span>Orange <code>#C83803</code> and navy <code>#0B162A</code> are Jeff's colours. Do not propose white or lighter links for contrast.</span></li>
+      <li><b>The duplicated section blocks</b><span>They exist so there is almost no responsive CSS to maintain.</span></li>
+      <li><b>The text-size rules at the end of globals.css</b><span>They are the site's own CSS, not new code to work around.</span></li>
+      <li><b>A visual complaint is not a spec</b><span>State the exact change and get a yes before altering how text looks. After "looks wrong", offer the revert first.</span></li>
+    </ul>
+  </div>
+</section>
+
+<footer class="end">
+  <div class="wrap">
+    <p>Sources read: <code>src/app/globals.css</code>, <code>src/app/layout.tsx</code>, <code>src/components/shared/shared-hero-section.tsx</code>, <code>src/components/layout/navbar.tsx</code>, <code>src/components/layout/footer.tsx</code>, <code>src/components/ui/button.tsx</code>, <code>components.json</code>, and class counts across <code>src/app</code> and <code>src/components</code>.</p>
+  </div>
+</footer>
+
+</body>
+</html>
