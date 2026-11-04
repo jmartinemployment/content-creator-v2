@@ -162,6 +162,11 @@ export function generateProject(
      * can fail, need a way to select just one tool."
      */
     tools?: string[];
+    /**
+     * "Also write image prompts". Sent only when ticked: the server writes none otherwise. They are an
+     * extra model call per page and per piece, and were written on every run until 2026-11-04.
+     */
+    imagePrompts?: boolean;
   },
 ): Promise<GccGenerateResult> {
   return gccRequest<GccGenerateResult>(
@@ -173,6 +178,7 @@ export function generateProject(
         outputTypes: opts.outputTypes,
         acknowledgeStaleGrounding: opts.acknowledgeStaleGrounding === true,
         ...(opts.tools && opts.tools.length > 0 ? { tools: opts.tools } : {}),
+        ...(opts.imagePrompts === true ? { imagePrompts: true } : {}),
       }),
     },
   );
@@ -190,13 +196,17 @@ export function generateProject(
 export function repurposePage(
   projectId: string,
   pageId: string,
-  opts: { provider: string; outputTypes: string[] },
+  opts: { provider: string; outputTypes: string[]; imagePrompts?: boolean },
 ): Promise<{ jobId: string; projectId: string; pageId: string; status: string }> {
   return gccRequest(
     `/api/geek-content-creator/projects/${encodeURIComponent(projectId)}/pages/${encodeURIComponent(pageId)}/repurpose`,
     {
       method: "POST",
-      body: JSON.stringify({ provider: opts.provider, outputTypes: opts.outputTypes }),
+      body: JSON.stringify({
+        provider: opts.provider,
+        outputTypes: opts.outputTypes,
+        ...(opts.imagePrompts === true ? { imagePrompts: true } : {}),
+      }),
     },
   );
 }

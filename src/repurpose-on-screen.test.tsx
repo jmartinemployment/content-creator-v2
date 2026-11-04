@@ -377,6 +377,42 @@ test("a page offers Repurpose, lists its pieces and shows what its last Repurpos
   assert.deepEqual(api.unanswered, [], "every request the page made was answered by the fixtures");
 });
 
+test("image prompts are off unless ticked, and each run has its own tick", async (t) => {
+  t.after(cleanup);
+  const api = await openOnThePillar();
+
+  // Two ticks with one label: Generate's and Repurpose's, told apart by what each says it writes.
+  const generateTick = screen.getByRole("checkbox", {
+    name: /^Also write image prompts.*top of each page/,
+  }) as HTMLInputElement;
+  const repurposeTick = screen.getByRole("checkbox", {
+    name: /^Also write image prompts.*each piece written/,
+  }) as HTMLInputElement;
+  assert.equal(generateTick.checked, false);
+  assert.equal(repurposeTick.checked, false);
+
+  const offered = within(screen.getByRole("group", { name: "Write from this page" }));
+  fireEvent.click(offered.getByRole("checkbox", { name: "Ads" }));
+
+  // Unticked: the request says nothing about image prompts, which the server reads as off.
+  fireEvent.click(screen.getByRole("button", { name: "Repurpose" }));
+  await waitFor(() => assert.equal(api.repurposes.length, 1));
+  assert.deepEqual((api.repurposes[0].body as Record<string, unknown>).imagePrompts, undefined);
+
+  // Ticking Repurpose's tick does not tick Generate's.
+  fireEvent.click(repurposeTick);
+  assert.equal(repurposeTick.checked, true);
+  assert.equal(generateTick.checked, false);
+  await waitFor(() =>
+    assert.equal((screen.getByRole("button", { name: "Repurpose" }) as HTMLButtonElement).disabled, false),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Repurpose" }));
+  await waitFor(() => assert.equal(api.repurposes.length, 2));
+  assert.equal((api.repurposes[1].body as Record<string, unknown>).imagePrompts, true);
+
+  assert.deepEqual(api.unanswered, [], "every request the page made was answered by the fixtures");
+});
+
 test("a draft page offers Repurpose as it was written, and no page offers an Approve control", async (t) => {
   t.after(cleanup);
   const api = await openOnThePillar();

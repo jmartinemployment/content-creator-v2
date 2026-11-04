@@ -246,6 +246,11 @@ export default function ProjectContentWorkspace({
   // The tool pre-flight: which declared partners can be grounded, known before anything is drafted.
   const [preflight, setPreflight] = useState<GccGeneratePreflightEvent | null>(null);
   const [outputTypes, setOutputTypes] = useState<string[]>([]);
+  // "Also write image prompts", off unless ticked: each is an extra model call, and they were written on
+  // every run and read by nobody (Jeff, 2026-11-04). One tick for Generate and one for Repurpose,
+  // because they are two runs and a tick in one must not look ticked in the other.
+  const [generateImagePrompts, setGenerateImagePrompts] = useState(false);
+  const [repurposeImagePrompts, setRepurposeImagePrompts] = useState(false);
   // Which provider writes. Defaults to OpenAi, which is what gcc-api sent unconditionally before this
   // control existed -- so leaving it alone reproduces today's behaviour exactly.
   //
@@ -965,6 +970,7 @@ export default function ProjectContentWorkspace({
       const result = await generateProject(projectId, {
         outputTypes,
         provider,
+        imagePrompts: generateImagePrompts,
         acknowledgeStaleGrounding: acknowledgeStale,
         // Sent only when it narrows the run; every partner is the server's default.
         tools:
@@ -1059,7 +1065,11 @@ export default function ProjectContentWorkspace({
     runKindRef.current = "repurpose";
     setGenerateRun({ types, accepted: false, startedAt: new Date(), from: sourceLabel(page) });
     try {
-      const started = await repurposePage(projectId, page.id, { outputTypes: types, provider });
+      const started = await repurposePage(projectId, page.id, {
+        outputTypes: types,
+        provider,
+        imagePrompts: repurposeImagePrompts,
+      });
       setGenerateRun((r) => (r ? { ...r, accepted: true, startedAt: new Date() } : r));
       try {
         await attachToGenerateJob(started.jobId, "repurpose");
@@ -1242,6 +1252,13 @@ export default function ProjectContentWorkspace({
               again replaces every one of its type the project has. Said here, where they are ticked,
               and not asked: writing them again is what was asked for. */}
           {deletedWithPages ? <p className="mt-3 text-sm text-foreground">{deletedWithPages}</p> : null}
+
+          <ImagePromptsTick
+            checked={generateImagePrompts}
+            disabled={generating}
+            onChange={setGenerateImagePrompts}
+            note="One prompt for the top of each page and one for each of its sections, and one for each email, post or ad. Off, no extra model call is made and the Image prompts tab stays empty."
+          />
 
           <div className="mt-4 border-t border-border pt-4">
             <label className="block">
@@ -1691,6 +1708,12 @@ export default function ProjectContentWorkspace({
                       })}
                     </div>
                   </fieldset>
+                  <ImagePromptsTick
+                    checked={repurposeImagePrompts}
+                    disabled={generating}
+                    onChange={setRepurposeImagePrompts}
+                    note="One prompt for each piece written. Off, no extra model call is made."
+                  />
                   <button
                     type="button"
                     disabled={!canRepurpose}
@@ -2135,6 +2158,36 @@ function GenerateRunLog({ projectId, jobId }: { projectId: string; jobId: string
  * Social, and Ads, back to generate"). Generate writes each from the project's Pillar, and the line
  * under the list says so. From 2026-10-12 to 2026-10-13 the list left them out.
  */
+function ImagePromptsTick({
+  checked,
+  disabled,
+  onChange,
+  note,
+}: {
+  checked: boolean;
+  disabled: boolean;
+  onChange: (next: boolean) => void;
+  note: string;
+}) {
+  return (
+    <div className="mt-4 border-t border-border pt-4">
+      <label className="flex items-start gap-1.5">
+        <input
+          type="checkbox"
+          checked={checked}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.checked)}
+          className="mt-0.5 h-3.5 w-3.5 rounded border-border text-[#C83803] focus:ring-2 focus:ring-brand/20 disabled:opacity-50"
+        />
+        <span>
+          <span className="text-sm font-medium text-foreground">Also write image prompts</span>
+          <span className="mt-0.5 block text-xs text-muted">{note}</span>
+        </span>
+      </label>
+    </div>
+  );
+}
+
 function ContentTypePicker({
   selected,
   onToggle,
@@ -2281,8 +2334,8 @@ function ImagePromptsPanel({ artifacts }: { artifacts: GccArtifact[] }) {
 
             {group.prompts.length === 0 ? (
               <p className="text-sm text-muted">
-                This draft carries no image prompts. Its body was generated before prompts were
-                attached, or the prompt step did not run for it.
+                This draft has no image prompts. They are written only when Generate or Repurpose is run
+                with &ldquo;Also write image prompts&rdquo; ticked.
               </p>
             ) : (
               <div className="flex flex-col gap-3 rounded-md border border-border bg-white p-4">
