@@ -141,13 +141,20 @@ export function onGccGeneratePreflightEvent(
  * connection, and this is an open one the job is no longer on. The hub refuses the join by name when
  * it does not hold the job (its store is in memory, so a restart loses every job), and a page that
  * is not told goes on showing a run it will never hear from again.
+ *
+ * SignalR can add a reconnected callback and cannot take one back: `off` removes handlers
+ * registered with `on` by method name, and "reconnected" is not one. This returned
+ * `connection.off("reconnected", handler)`, which removed nothing, so the handler stays registered
+ * for the life of the connection and the returned function silences it instead.
  */
 export function onGccGenerateReconnected(
   connection: HubConnection,
   getJobId: () => string | null,
   onRejoinRefused: (jobId: string, error: unknown) => void,
 ): () => void {
-  const handler = async () => {
+  let active = true;
+  connection.onreconnected(async () => {
+    if (!active) return;
     const jobId = getJobId();
     if (!jobId) return;
     try {
@@ -155,7 +162,8 @@ export function onGccGenerateReconnected(
     } catch (err) {
       onRejoinRefused(jobId, err);
     }
+  });
+  return () => {
+    active = false;
   };
-  connection.onreconnected(handler);
-  return () => connection.off("reconnected", handler);
 }
