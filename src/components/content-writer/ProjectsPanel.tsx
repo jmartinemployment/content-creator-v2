@@ -239,7 +239,7 @@ export default function ProjectsPanel({
                   type="button"
                   onClick={() => void handleDelete(project)}
                   disabled={deleting}
-                  className="shrink-0 rounded-fulltext-xs font-semibold text-white"
+                  className="shrink-0 rounded-full px-2 py-1 text-xs font-semibold text-white"
                 >
                   {deleting ? "Deleting…" : "Delete for good?"}
                 </button>
