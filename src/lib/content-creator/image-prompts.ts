@@ -20,7 +20,7 @@
  * written, paid for, stored and listed here as "carries no image prompts".
  */
 export interface ArtifactImagePrompt {
-  /** "Hero" for the opening, otherwise the H2 the prompt belongs to. "Image" for a short piece's one. */
+  /** The heading the prompt belongs to, the lede's first. "Image" for a short piece's one. */
   heading: string;
   prompt: string;
 }
@@ -42,7 +42,7 @@ type WireSection = {
 type WireDoc = { lede?: WireSection | null; sections?: WireSection[] | null };
 
 /**
- * Every prompt in a stored artifact body, in page order: the hero first, then one per H2.
+ * Every prompt in a stored artifact body, in page order: the lede's first, then one per heading.
  * Empty when the body carries none — which is a body generated before prompts were attached, not
  * an error.
  */
@@ -68,16 +68,15 @@ export function imagePromptsFor(bodyDocumentJson: string): ArtifactImagePrompt[]
     if (text) out.push({ heading, prompt: text });
   };
 
-  // The lede has no heading of its own — it is the lead paragraph under the title — so its prompt
-  // is labelled by what it is rather than by a heading that does not exist.
-  push("Hero", doc.lede?.imagePrompt);
-
+  // The lede is the page's first H2 and has its own heading, so its prompt is listed under that heading
+  // like every other section's.
   const walk = (sections: WireSection[] | null | undefined) => {
     for (const section of sections ?? []) {
       push(section.heading?.trim() || "Untitled section", section.imagePrompt);
       walk(section.children);
     }
   };
+  if (doc.lede) walk([doc.lede]);
   walk(doc.sections);
 
   return out;

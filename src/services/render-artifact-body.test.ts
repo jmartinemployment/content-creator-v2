@@ -52,8 +52,8 @@ assertEqual(
 
 // Nothing else is taken for a short piece.
 assertEqual(
-  renderArtifactBody(JSON.stringify({ title: "A page", body: { lede: { heading: "", paragraphs: [{ runs: [{ text: "The hook." }] }] }, sections: [] } })),
-  "<h1>A page</h1>\n<p>The hook.</p>",
+  renderArtifactBody(JSON.stringify({ title: "A page", body: { lede: { heading: "The first H2", paragraphs: [{ runs: [{ text: "The hook." }] }] }, sections: [] } })),
+  "<h1>A page</h1>\n<h2>The first H2</h2>\n<p>The hook.</p>",
   "a page is still drawn from its document",
 );
 assertEqual(

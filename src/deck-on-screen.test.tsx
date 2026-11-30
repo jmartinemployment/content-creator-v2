@@ -95,7 +95,7 @@ const pillarBody = JSON.stringify({
   title: KEYWORD,
   summary: "Approval workflows that route invoices by rule rather than by inbox.",
   body: {
-    lede: { paragraphs: [{ runs: [{ text: "Most approval delays are routing delays." }] }] },
+    lede: { heading: "Approvals wait on one person", paragraphs: [{ runs: [{ text: "Most approval delays are routing delays." }] }] },
     sections: [{ heading: "Where approvals stall", paragraphs: [{ runs: [{ text: "An invoice waits on whoever is out." }] }] }],
   },
 });

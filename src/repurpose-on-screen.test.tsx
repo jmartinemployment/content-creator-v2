@@ -109,7 +109,7 @@ function pageBody(title: string): string {
     title,
     summary: "Approval workflows that route invoices by rule rather than by inbox.",
     body: {
-      lede: { paragraphs: [{ runs: [{ text: "Most approval delays are routing delays." }] }] },
+      lede: { heading: "Approvals wait on one person", paragraphs: [{ runs: [{ text: "Most approval delays are routing delays." }] }] },
       sections: [
         {
           heading: "Where approvals stall",

@@ -6,13 +6,13 @@ function assertEqual<T>(actual: T, expected: T, message: string) {
   }
 }
 
-// A page: the hero's prompt, then each section's, in page order.
+// A page: the lede's prompt under the lede's own heading, then each section's, in page order.
 assertEqual(
   imagePromptsFor(
     JSON.stringify({
       title: "Approvals",
       body: {
-        lede: { heading: "", imagePrompt: "a desk at dusk" },
+        lede: { heading: "Approvals wait on one person", imagePrompt: "a desk at dusk" },
         sections: [
           { heading: "Why approvals stall", imagePrompt: "an inbox", children: [{ heading: "By hand", imagePrompt: null }] },
           { heading: "What routing changes", imagePrompt: "  a branching path  " },
@@ -21,7 +21,7 @@ assertEqual(
     }),
   ),
   [
-    { heading: "Hero", prompt: "a desk at dusk" },
+    { heading: "Approvals wait on one person", prompt: "a desk at dusk" },
     { heading: "Why approvals stall", prompt: "an inbox" },
     { heading: "What routing changes", prompt: "a branching path" },
   ],
