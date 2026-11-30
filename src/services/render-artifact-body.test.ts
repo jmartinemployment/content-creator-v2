@@ -1,4 +1,4 @@
-import { deckFacts, renderArtifactBody } from "./gcc-api.ts";
+import { deckFacts, renderArtifactBody, scriptFacts } from "./gcc-api.ts";
 
 function assertEqual<T>(actual: T, expected: T, message: string) {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
@@ -62,6 +62,68 @@ assertEqual(
   "an image prompt is still drawn as its fields",
 );
 assertEqual(renderArtifactBody(JSON.stringify({ text: "x", other: 1 })), null, "an object that only happens to hold text is not called a post");
+
+// ---- a video script -------------------------------------------------------------------------------
+
+/** A script as GeekAPI saves it (GccVideoScript.Saved). */
+function script(overrides: Record<string, unknown> = {}): string {
+  return JSON.stringify({
+    title: "Who called because of it?",
+    hook: "Which of your ads brought you a customer?",
+    length: "short",
+    shape: "tall",
+    onCamera: "me",
+    scenes: [
+      { startSeconds: 0, say: "Which of your ads brought you a customer?", onScreen: "Which ad worked?", show: "Me, close", from: "The page" },
+      { startSeconds: 130, say: "Read how it works.", onScreen: "geekatyourspot.com", show: "Closing card", from: "Target" },
+    ],
+    caption: "Paying for ads? Read this:",
+    target: { name: "Cometly, tool page", url: "https://geekatyourspot.com/tools/cometly" },
+    words: 12,
+    seconds: 5,
+    warnings: [],
+    ...overrides,
+  });
+}
+
+assertEqual(
+  renderArtifactBody(script()),
+  [
+    "<h2>Who called because of it?</h2>",
+    "<table><thead><tr><th>Time</th><th>Say</th><th>Words on screen</th><th>Show</th><th>From</th></tr></thead><tbody>" +
+      "<tr><td>0:00</td><td>Which of your ads brought you a customer?</td><td>Which ad worked?</td><td>Me, close</td><td>The page</td></tr>" +
+      "<tr><td>2:10</td><td>Read how it works.</td><td>geekatyourspot.com</td><td>Closing card</td><td>Target</td></tr></tbody></table>",
+    "<h3>Caption</h3>",
+    "<p>Paying for ads? Read this:</p>",
+    "<h3>Target</h3>",
+    "<p>Cometly, tool page<br>https://geekatyourspot.com/tools/cometly</p>",
+  ].join("\n"),
+  "a script shows its scenes in a table, its caption and the page it sends the viewer to",
+);
+assertEqual(
+  /No address: the page was not found in your site.s crawl\./.test(
+    renderArtifactBody(script({ target: { name: "A guide, pillar", url: null } })) ?? "",
+  ),
+  true,
+  "a script with no target says so",
+);
+assertEqual(
+  /<script|<img/.test(
+    renderArtifactBody(
+      script({
+        title: "<script>1</script>",
+        caption: "<img src=x>",
+        scenes: [{ startSeconds: 0, say: "<script>2</script>", onScreen: "<img src=x>", show: "<img>", from: "<img>" }],
+        target: { name: "<img>", url: "<script>" },
+      }),
+    ) ?? "",
+  ),
+  false,
+  "every part of a script is escaped, never read as markup",
+);
+assertEqual(scriptFacts(script()), { words: 12, seconds: 5 }, "how many words it speaks and how long it reads");
+assertEqual(scriptFacts(JSON.stringify({ text: "a post" })), null, "a post is not a script");
+assertEqual(renderArtifactBody(JSON.stringify({ title: "", scenes: [{ say: "" }] })), null, "scenes with nothing to say are not a script");
 
 // ---- a PDF / LinkedIn document --------------------------------------------------------------------
 

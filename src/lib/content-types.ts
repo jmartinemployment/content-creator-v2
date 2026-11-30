@@ -4,7 +4,7 @@
  * Derived from two real sources rather than invented: the sixteen non-email types the Create form
  * offered, plus v1's four distinct email types from GeneratedContentType (EmailColdOutreach,
  * EmailNewsletter, EmailStoryNurture, EmailTransactional), which had been collapsed into a single
- * "email" entry. Sixteen plus four is the twenty.
+ * "email" entry. Sixteen plus four is the twenty. The video script was added on 2026-11-30.
  *
  * `value` is what goes to the API as startingContentType.
  */
@@ -29,6 +29,7 @@ export const CONTENT_TYPES = [
   { value: "image-prompt", label: "Image prompt" },
   { value: "ads", label: "Ads" },
   { value: "linkedin-document", label: "PDF / LinkedIn document" },
+  { value: "video-script", label: "Video script" },
 ] as const;
 
 export type ContentTypeValue = (typeof CONTENT_TYPES)[number]["value"];
@@ -52,8 +53,8 @@ export function contentTypeLabel(value: string | null | undefined): string {
  * produce cold-outreach-shaped content regardless of which is picked -- the wrong thing, not a thin
  * version of the right thing).
  *
- * Email-cold-outreach, Social and Ads are short pieces: each is written from a page, never from the
- * brief alone (src/lib/content-creator/repurpose.ts). Since 2026-10-13 they are on Generate's list
+ * Email-cold-outreach, Social, Ads and Video script are short pieces: each is written from a page,
+ * never from the brief alone (src/lib/content-creator/repurpose.ts). Since 2026-10-13 they are on Generate's list
  * again and Generate writes each from the project's Pillar; Repurpose, on a pillar, blog or tool
  * page, writes one again from that page. From 2026-10-12 to 2026-10-13 Generate's picker left them out.
  * Normalized the same way as the backend: strip non-letters, lowercase, so "tech-article" and
@@ -86,4 +87,12 @@ export function isContentTypeDisabled(value: string): boolean {
  */
 export function isDeckType(value: string | null | undefined): boolean {
   return (value ?? "").replace(/[^a-zA-Z]/g, "").toLowerCase() === "linkedindocument";
+}
+
+/**
+ * Whether a type is the video script, however it is spelled: scenes to read aloud, written from a page.
+ * It is not a page of the site, so it is drawn as its scenes and not scored for search.
+ */
+export function isVideoScriptType(value: string | null | undefined): boolean {
+  return (value ?? "").replace(/[^a-zA-Z]/g, "").toLowerCase() === "videoscript";
 }

@@ -3,8 +3,8 @@ import { draftWrittenLabel, runRecord } from "@/lib/content-creator/run-display"
 import type { GccArtifact } from "@/services/gcc-api";
 
 /**
- * A short piece (an email, a social post, an ad) is written from one page of the project and saved
- * under it, never from the brief alone. Jeff, 2026-10-12: short content types "ARE DERIVED OR
+ * A short piece (an email, a social post, an ad, a video script) is written from one page of the project
+ * and saved under it, never from the brief alone. A video script also reads the research behind the page. Jeff, 2026-10-12: short content types "ARE DERIVED OR
  * REPURPOSED FROM EXISTING CONTENT".
  *
  * Two runs write one. Generate does when the piece is ticked under "Content type" (Jeff, 2026-10-13:
@@ -18,7 +18,7 @@ import type { GccArtifact } from "@/services/gcc-api";
  */
 
 /** The short pieces, in the order they are offered. Each is a tab of the Output. */
-export const REPURPOSE_TYPES: readonly string[] = ["email-cold-outreach", "social", "ads"];
+export const REPURPOSE_TYPES: readonly string[] = ["email-cold-outreach", "social", "ads", "video-script"];
 
 /** Letters only, lower case: how GeekAPI compares a content type, so "aiTool" and "tool" are one. */
 function lettersOf(type: string | null | undefined): string {
@@ -28,7 +28,7 @@ function lettersOf(type: string | null | undefined): string {
 const REPURPOSE_LETTERS = new Set(REPURPOSE_TYPES.map(lettersOf));
 const SOURCE_LETTERS = new Set(["pillar", "blog", "tool", "aitool"]);
 
-/** Whether a content type is a short piece: an email, a social post or an ad, written from a page. */
+/** Whether a content type is a short piece: an email, a social post, an ad or a video script, written from a page. */
 export function isRepurposeType(type: string | null | undefined): boolean {
   return REPURPOSE_LETTERS.has(lettersOf(type));
 }

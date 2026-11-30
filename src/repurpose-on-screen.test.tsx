@@ -265,25 +265,26 @@ async function openOnThePillar() {
   return api;
 }
 
-test("Generate's list offers an email, a social post and an ad, and says what they are written from", async (t) => {
+test("Generate's list offers an email, a social post, an ad and a video script, and says what they are written from", async (t) => {
   t.after(cleanup);
   const api = await openOnThePillar();
 
   const list = within(screen.getByRole("group", { name: "Content type" }));
-  for (const offered of ["Pillar", "Blog", "Tool page", "Image prompt", "Email — cold outreach", "Social", "Ads"]) {
+  for (const offered of ["Pillar", "Blog", "Tool page", "Image prompt", "Email — cold outreach", "Social", "Ads", "Video script"]) {
     const box = list.getByRole("checkbox", { name: offered }) as HTMLInputElement;
     assert.equal(box.disabled, false, `${offered} is on Generate's list and can be ticked`);
     assert.equal(box.checked, false, `${offered} is not ticked until it is asked for`);
   }
   assert.ok(
-    list.getByText(/Email — cold outreach, Social, Ads are written from this project.s Pillar: the one this run writes when Pillar is ticked, otherwise the one already saved\./),
-    "the list says the three are written from the Pillar, and which one",
+    list.getByText(/Email — cold outreach, Social, Ads, Video script are written from this project.s Pillar: the one this run writes when Pillar is ticked, otherwise the one already saved\..* A video script also reads the research behind the page\./),
+    "the list says the four are written from the Pillar, which one, and that a script reads the research too",
   );
 
   // Their tabs are where each is read.
   assert.ok(tab(/^Email — cold outreach \(2\)$/));
   assert.ok(tab(/^Social$/));
   assert.ok(tab(/^Ads$/));
+  assert.ok(tab(/^Video script$/));
 
   assert.deepEqual(api.unanswered, [], "every request the page made was answered by the fixtures");
 });
@@ -319,11 +320,12 @@ test("a page offers Repurpose, lists its pieces and shows what its last Repurpos
   const api = await openOnThePillar();
 
   const offered = within(screen.getByRole("group", { name: "Write from this page" }));
-  assert.equal(offered.getAllByRole("checkbox").length, 3);
+  assert.equal(offered.getAllByRole("checkbox").length, 4);
   // The pillar already has an email: ticking it replaces that one, and the page says so.
   assert.ok(offered.getByRole("checkbox", { name: /^Email — cold outreach\s*— replaces the one written/ }));
   assert.ok(offered.getByRole("checkbox", { name: "Social" }));
   assert.ok(offered.getByRole("checkbox", { name: "Ads" }));
+  assert.ok(offered.getByRole("checkbox", { name: "Video script" }));
 
   // The last Repurpose of this page, read back: when, what it left, what it refused, and its record.
   assert.ok(screen.getByText(/It saved 1 piece, listed below\./));

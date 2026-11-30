@@ -7,7 +7,7 @@ import {
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { SiteContextBanner } from "@/components/SiteContextBanner";
-import { CONTENT_TYPES, isContentTypeDisabled, isDeckType } from "@/lib/content-types";
+import { CONTENT_TYPES, isContentTypeDisabled, isDeckType, isVideoScriptType } from "@/lib/content-types";
 import { everyPartnerFailedExtraction } from "@/lib/content-creator/preflight-readiness";
 import {
   REPURPOSE_TYPES,
@@ -93,6 +93,7 @@ import {
   polishGccVersion,
   previewBodyDocument,
   renderArtifactBody,
+  scriptFacts,
   repurposePage,
   seoGccVersion,
   type GccArtifact,
@@ -526,15 +527,16 @@ export default function ProjectContentWorkspace({
   //
   // Not asked for a PDF / LinkedIn document. It is slides and a post, not a page of the site: the
   // server answers the search score for one with a refusal, and the polish checks are a page's (the
-  // quality of its opening paragraph).
+  // quality of its opening paragraph). Nor for a video script, which is read aloud.
   //
   // Scored only when the version on screen is the chosen page's own. Choosing another page changes
   // the page at once and its version a moment later, and in between the old version would be scored
   // again under the new page's name: a deck's, asked for as a pillar's, when going from one to the other.
   const scoredTopic = detail?.topic;
   const deckOnScreen = isDeckType(artifact?.type);
+  const notScored = deckOnScreen || isVideoScriptType(artifact?.type);
   const scoredVersionId =
-    version && artifact && version.artifactId === artifact.id && !deckOnScreen ? version.id : null;
+    version && artifact && version.artifactId === artifact.id && !notScored ? version.id : null;
   useEffect(() => {
     if (!scoredVersionId || !scoredTopic) return;
     let live = true;
@@ -1539,7 +1541,7 @@ export default function ProjectContentWorkspace({
             />
           </section>
 
-          {deckOnScreen ? null : (
+          {notScored ? null : (
           <section className="border-t border-border pt-6">
             <h3 className="font-display text-lg text-foreground">On-page SEO &amp; polish</h3>
             {/* No Run buttons. Both analysers are deterministic -- same draft in, same numbers out
@@ -1671,8 +1673,9 @@ export default function ProjectContentWorkspace({
             <section className="border-t border-border pt-6">
               <h3 className="font-display text-lg text-foreground">Repurpose</h3>
               <p className="mt-1 text-sm text-muted">
-                Writes an email, a social post or an ad from this page&rsquo;s text, for the reader, the
-                voice and the problem in the brief. Each is saved under this page. Repurpose again
+                Writes an email, a social post, an ad or a video script from this page&rsquo;s text, for
+                the reader, the voice and the problem in the brief. A video script also reads the
+                research behind this page. Each is saved under this page. Repurpose again
                 replaces it. Generate deletes it when it writes this page again, and when the same
                 piece is ticked under &ldquo;Content type&rdquo;, which writes one from the Pillar.
               </p>
@@ -2229,7 +2232,7 @@ function ContentTypePicker({
           between the two ("Social, Adsare written", live on 2026-10-13) while the test's compiler
           kept it, so the test passed on a sentence the screen did not show. */}
       <p className="mt-2 text-xs text-muted">
-        {`${REPURPOSE_TYPES.map((t) => contentTypeLabel(t)).join(", ")} are written from this project’s Pillar: the one this run writes when Pillar is ticked, otherwise the one already saved. A project with no Pillar has them written from its Blog. One of each a project.`}
+        {`${REPURPOSE_TYPES.map((t) => contentTypeLabel(t)).join(", ")} are written from this project’s Pillar: the one this run writes when Pillar is ticked, otherwise the one already saved. A project with no Pillar has them written from its Blog. One of each a project. A video script also reads the research behind the page.`}
       </p>
     </fieldset>
   );
@@ -2530,6 +2533,8 @@ function ArtifactBody({
   // A deck has no word target. What is stated for it is what it is: its slides, and its post's
   // length, which is what LinkedIn limits.
   const deck = isDeckType(contentType) ? deckFacts(bodyDocumentJson) : null;
+  // A video script's length is how long it reads.
+  const script = isVideoScriptType(contentType) ? scriptFacts(bodyDocumentJson) : null;
 
   return (
     <div className="mt-4">
@@ -2558,6 +2563,12 @@ function ArtifactBody({
         </p>
       ) : null}
 
+      {script ? (
+        <p className="mb-3 text-xs text-muted">
+          {`${script.words.toLocaleString()} words, about ${script.seconds.toLocaleString()} seconds read aloud.`}
+        </p>
+      ) : null}
+
       {target && words > 0 ? (
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <span
@@ -2573,7 +2584,7 @@ function ArtifactBody({
 
       {html ? (
         <div
-          className="gcc-doc max-h-[32rem] overflow-auto rounded-md border border-border bg-white p-5 text-sm text-foreground [&_a]:text-[#C83803] [&_a]:underline [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:mb-1 [&_h3]:mt-3 [&_h3]:font-semibold [&_li]:ml-5 [&_li]:list-disc [&_ol_li]:list-decimal [&_p]:mb-3 [&_p]:leading-relaxed [&_.gcc-summary]:mb-4 [&_.gcc-summary]:text-base [&_.gcc-summary]:font-medium [&_.gcc-summary]:leading-relaxed [&_.gcc-summary]:text-muted [&_blockquote]:my-4 [&_blockquote]:border-l-4 [&_blockquote]:border-brand/40 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote_cite]:mt-1 [&_blockquote_cite]:block [&_blockquote_cite]:text-xs [&_blockquote_cite]:not-italic [&_blockquote_cite]:text-muted"
+          className="gcc-doc max-h-[32rem] overflow-auto rounded-md border border-border bg-white p-5 text-sm text-foreground [&_a]:text-[#C83803] [&_a]:underline [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:mb-1 [&_h3]:mt-3 [&_h3]:font-semibold [&_li]:ml-5 [&_li]:list-disc [&_ol_li]:list-decimal [&_p]:mb-3 [&_p]:leading-relaxed [&_.gcc-summary]:mb-4 [&_.gcc-summary]:text-base [&_.gcc-summary]:font-medium [&_.gcc-summary]:leading-relaxed [&_.gcc-summary]:text-muted [&_blockquote]:my-4 [&_blockquote]:border-l-4 [&_blockquote]:border-brand/40 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote_cite]:mt-1 [&_blockquote_cite]:block [&_blockquote_cite]:text-xs [&_blockquote_cite]:not-italic [&_blockquote_cite]:text-muted [&_table]:mb-3 [&_table]:w-full [&_table]:border-collapse [&_th]:border-b [&_th]:border-border [&_th]:bg-surface-muted [&_th]:p-2 [&_th]:text-left [&_th]:font-semibold [&_td]:border-b [&_td]:border-border [&_td]:p-2 [&_td]:align-top"
           dangerouslySetInnerHTML={{ __html: html }}
         />
       ) : (

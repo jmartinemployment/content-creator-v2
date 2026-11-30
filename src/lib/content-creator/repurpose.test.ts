@@ -46,7 +46,7 @@ const all = [pillar, blog, ramp, bill, oldEmail, pillarAd, pillarEmail, pillarPo
 
 // ---- which types, and which pages ---------------------------------------------------------------
 
-assertEqual(REPURPOSE_TYPES, ["email-cold-outreach", "social", "ads"], "the three pieces, in the order offered");
+assertEqual(REPURPOSE_TYPES, ["email-cold-outreach", "social", "ads", "video-script"], "the four pieces, in the order offered");
 assertEqual(
   ["email-cold-outreach", "emailColdOutreach", "social", "Ads"].map(isRepurposeType),
   [true, true, true, true],

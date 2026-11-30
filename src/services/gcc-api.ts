@@ -677,6 +677,89 @@ function shortPieceToHtml(p: Record<string, unknown>): string | null {
   return null;
 }
 
+/** One scene of a saved video script. */
+interface ScriptScene {
+  startSeconds: number;
+  say: string;
+  onScreen: string;
+  show: string;
+  from: string;
+}
+
+/**
+ * A video script as GeekAPI saves it (GccVideoScript.Saved), or null when the body is not one. Nothing is
+ * inferred: a body without scenes that each carry something to say is not read as a script.
+ */
+function readScript(p: Record<string, unknown>): {
+  title: string;
+  scenes: ScriptScene[];
+  caption: string;
+  target: { name: string; url: string };
+  words: number;
+  seconds: number;
+} | null {
+  if (!Array.isArray(p.scenes) || p.scenes.length === 0) return null;
+  const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  const scenes = (p.scenes as unknown[]).map((scene) => {
+    const s = (scene ?? {}) as Record<string, unknown>;
+    return { startSeconds: num(s.startSeconds), say: str(s.say), onScreen: str(s.onScreen), show: str(s.show), from: str(s.from) };
+  });
+  if (scenes.some((scene) => !scene.say)) return null;
+  const target = (p.target ?? {}) as Record<string, unknown>;
+  return {
+    title: str(p.title),
+    scenes,
+    caption: str(p.caption),
+    target: { name: str(target.name), url: str(target.url) },
+    words: num(p.words),
+    seconds: num(p.seconds),
+  };
+}
+
+/** A time from the start, as a script's table shows it: "0:04", "2:10". */
+function clock(seconds: number): string {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+/** How many words a saved script speaks and how long it reads, or null when the body is not a script. */
+export function scriptFacts(bodyDocumentJson: string): { words: number; seconds: number } | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(bodyDocumentJson);
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+  const script = readScript(parsed as Record<string, unknown>);
+  return script ? { words: script.words, seconds: script.seconds } : null;
+}
+
+/**
+ * A video script, drawn as it is read: its title, a row for each scene, the caption, and the page it
+ * sends its viewer to. Every part is text and is escaped. The address is shown as text, to copy.
+ */
+function scriptToHtml(p: Record<string, unknown>): string | null {
+  const script = readScript(p);
+  if (!script) return null;
+
+  const rows = script.scenes.map(
+    (scene) =>
+      `<tr><td>${clock(scene.startSeconds)}</td><td>${escHtml(scene.say)}</td><td>${escHtml(scene.onScreen)}</td>` +
+      `<td>${escHtml(scene.show)}</td><td>${escHtml(scene.from)}</td></tr>`,
+  );
+  const parts = [
+    `<h2>${escHtml(script.title)}</h2>`,
+    `<table><thead><tr><th>Time</th><th>Say</th><th>Words on screen</th><th>Show</th><th>From</th></tr></thead><tbody>${rows.join("")}</tbody></table>`,
+  ];
+  if (script.caption) parts.push("<h3>Caption</h3>", textToHtml(script.caption));
+  parts.push(
+    "<h3>Target</h3>",
+    `<p>${escHtml(script.target.name)}${script.target.url ? `<br>${escHtml(script.target.url)}` : "<br>No address: the page was not found in your site’s crawl."}</p>`,
+  );
+  return parts.join("\n");
+}
+
 /** What a slide is, said beside its number. A partner's slide says the partner instead. */
 const DECK_SLIDE_KINDS: Record<string, string> = {
   cover: "Cover",
@@ -807,9 +890,9 @@ export function renderArtifactBody(bodyDocumentJson: string): string | null {
     return rows.filter(Boolean).join("\n");
   }
 
-  // An email, a social post or an ad: its own fields, as text.
+  // An email, a social post, an ad or a video script: its own fields, as text.
   if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-    const piece = shortPieceToHtml(parsed as Record<string, unknown>);
+    const piece = shortPieceToHtml(parsed as Record<string, unknown>) ?? scriptToHtml(parsed as Record<string, unknown>);
     if (piece) return piece;
   }
 
