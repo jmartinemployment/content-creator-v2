@@ -45,8 +45,10 @@ export const authConfig = {
   // content-creator.manage is what GeekAPI's project routes check for. GeekOAuth is shared across
   // Geek apps, so a valid token proves only that someone signed in somewhere — the scope is what
   // says this app's user was granted this client's project and billing data. Without it every
-  // project route answers 403 to a user who looks correctly signed in.
-  scope: "openid profile email offline_access content-creator.manage",
+  // project route answers 403 to a user who looks correctly signed in. roles puts the person's
+  // GeekOAuth roles in the token: whoever holds "operator" also sees the clients that have no owner
+  // (7 Dec 2026; it replaced a sealed GeekAPI setting).
+  scope: "openid profile email offline_access roles content-creator.manage",
   appUrl,
 };
 
